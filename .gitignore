@@ -1,0 +1,39 @@
+# ---------------- Unity 自动生成 ----------------
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# ---------------- 编辑器 / IDE ----------------
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.vsconfig
+
+# ---------------- 本项目运行时产物 / 调试资料 ----------------
+Screenshots/
+SceneBackups/
+*.log
+
+# ---------------- 系统 ----------------
+.DS_Store
+Thumbs.db
+desktop.ini

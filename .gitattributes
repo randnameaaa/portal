@@ -1,0 +1,13 @@
+# 统一换行符，避免组员在 macOS / Windows 之间来回改动
+* text=auto
+
+# 二进制资源
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.psd binary
+*.tga binary
+*.fbx binary
+*.wav binary
+*.mp3 binary
+*.dll binary
