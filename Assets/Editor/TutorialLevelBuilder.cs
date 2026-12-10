@@ -44,7 +44,7 @@ public class TutorialLevelBuilder
     // ---- 第二关：34 米高的竖井 ----
     static readonly Vector3 L2A1 = new Vector3(30f, 0f, 6f);      // 青色：地板门
     static readonly Vector3 L2B1 = new Vector3(30f, 34f, 6f);     // 青色：天花板门
-    static readonly Vector3 L2A2 = new Vector3(32.4f, 0f, 6f);    // 琥珀：地板门（紧贴 A1 东侧）
+    static readonly Vector3 L2A2 = new Vector3(34f, 0f, 6f);      // 琥珀：地板门（A1 东侧 1.6m 实地之外）
     static readonly Vector3 L2B2 = new Vector3(38f, 0f, 6f);      // 琥珀：地板门（发射口）
     const float L2CeilY = 34f;
     const float L2LedgeY = 22f;                                   // 出口台高度
@@ -718,8 +718,8 @@ public class TutorialLevelBuilder
     //
     //   第一对门（青色）A1 地板 (30,0,6) → B1 天花板 (30,34,6)
     //       掉进去 → 从天花板原速落下 → 无限下坠、越来越快（终端 -35）
-    //   第二对门（琥珀）A2 地板 (32.4,0,6) → B2 地板 (38,0,6)
-    //       紧贴 A1 东侧，空中横移进去 → 从 B2 垂直弹起 30.6m
+    //   第二对门（琥珀）A2 地板 (34,0,6) → B2 地板 (38,0,6)
+    //       和 A1 隔 1.6m 实地，空中横移进去 → 从 B2 垂直弹起约 30m
     //   出口：y=22 的台子 + 东墙 x=46 上的门洞（y[22,25.5]，z[4,8]）
     //       弹出后在顶点附近往右飘，落到台子上走进门洞
     //   B2 → A2 反向也接着，所以掉回发射口会从 A2 再弹一次
@@ -729,12 +729,15 @@ public class TutorialLevelBuilder
         var g = new GameObject("RoomD").transform;
         g.SetParent(root, false);
 
-        // ---------- 地板：A1+A2 连成一片洞，B2 单独一个洞 ----------
+        // ---------- 地板：三个 2.4×2.4 的洞，A1 / A2 之间留 1.6m 实地 ----------
         Box(g, "Floor_W", new Vector3(22.4f, -0.1f, 6f), new Vector3(12.8f, 0.2f, 24f), matLevel2Floor);
-        Box(g, "Floor_Mid", new Vector3(35.2f, -0.1f, 6f), new Vector3(3.2f, 0.2f, 24f), matLevel2Floor);
+        Box(g, "Floor_M1", new Vector3(32f, -0.1f, 6f), new Vector3(1.6f, 0.2f, 24f), matLevel2Floor);
+        Box(g, "Floor_M2", new Vector3(36f, -0.1f, 6f), new Vector3(1.6f, 0.2f, 24f), matLevel2Floor);
         Box(g, "Floor_E", new Vector3(42.6f, -0.1f, 6f), new Vector3(6.8f, 0.2f, 24f), matLevel2Floor);
-        Box(g, "Floor_AN", new Vector3(31.2f, -0.1f, 12.6f), new Vector3(4.8f, 0.2f, 10.8f), matLevel2Floor);
-        Box(g, "Floor_AS", new Vector3(31.2f, -0.1f, -0.6f), new Vector3(4.8f, 0.2f, 10.8f), matLevel2Floor);
+        Box(g, "Floor_AN", new Vector3(30f, -0.1f, 12.6f), new Vector3(2.4f, 0.2f, 10.8f), matLevel2Floor);
+        Box(g, "Floor_AS", new Vector3(30f, -0.1f, -0.6f), new Vector3(2.4f, 0.2f, 10.8f), matLevel2Floor);
+        Box(g, "Floor_A2N", new Vector3(34f, -0.1f, 12.6f), new Vector3(2.4f, 0.2f, 10.8f), matLevel2Floor);
+        Box(g, "Floor_A2S", new Vector3(34f, -0.1f, -0.6f), new Vector3(2.4f, 0.2f, 10.8f), matLevel2Floor);
         Box(g, "Floor_BN", new Vector3(38f, -0.1f, 12.6f), new Vector3(2.4f, 0.2f, 10.8f), matLevel2Floor);
         Box(g, "Floor_BS", new Vector3(38f, -0.1f, -0.6f), new Vector3(2.4f, 0.2f, 10.8f), matLevel2Floor);
 
@@ -779,10 +782,9 @@ public class TutorialLevelBuilder
         b1.transform.position = L2B1;
         b1.transform.rotation = Quaternion.Euler(90f, 0f, 0f);       // 法线朝下
 
-        // A1 和 A2 挨在一起，地板上是同一个大洞，所以只框一圈
-        RimRing(g, "RimA1A2", new Vector3(31.2f, 0.03f, 6f), matRimCyan, 2.4f, 1.2f);
-        // 两扇门之间的缝用琥珀色标出来，免得看不出中间那扇是另一对
-        Box(g, "RimSeam", new Vector3(31.2f, 0.03f, 6f), new Vector3(0.10f, 0.05f, 2.4f), matRimAmber, false);
+        // 两个洞各自框一圈：青色的 A1，琥珀色的 A2（中间那 1.6m 是实地）
+        RimRing(g, "RimA1", new Vector3(L2A1.x, 0.03f, L2A1.z), matRimCyan);
+        RimRing(g, "RimA2", new Vector3(L2A2.x, 0.03f, L2A2.z), matRimAmber);
         RimRing(g, "RimB1", new Vector3(L2B1.x, L2CeilY - 0.03f, L2B1.z), matRimCyan);
 
         var screenA1 = PortalScreen(a1.transform, "PortalScreen_L2A", matScreenL2A, PortalSize);
@@ -1055,14 +1057,14 @@ public class TutorialLevelBuilder
 
         // ---------------- 第二关 ----------------
         Zone(g, "Zone_L2_Entry", new Vector3(19f, 1.8f, 14.5f), new Vector3(6f, 3.6f, 6f),
-             "【第二关】34 米高的竖井。地板上有三扇洞：左边两扇是青色的，右边那扇是琥珀色的。",
+             "【第二关】34 米高的竖井。地板上有三个洞：最左边那个是青色的，右边两个是琥珀色的。",
              true);
 
         Zone(g, "Zone_L2_Shaft", new Vector3(30f, 2.4f, 6f), new Vector3(6f, 4.8f, 6f),
-             "青色那对门上下对齐 —— 跳进最左边那个洞，你会一圈一圈往下掉，越掉越快。");
+             "青色那对门上下对齐 —— 跳进青色那个洞，你会一圈一圈往下掉，越掉越快。");
 
-        Zone(g, "Zone_L2_Switch", new Vector3(33.8f, 2.4f, 6f), new Vector3(7f, 4.8f, 6f),
-             "掉到底的时候按 A/D 把自己挪到中间那扇琥珀色的门里：\n它会把你垂直弹上去，一直弹到 30 米。");
+        Zone(g, "Zone_L2_Switch", new Vector3(34f, 2.4f, 6f), new Vector3(7f, 4.8f, 6f),
+             "掉到底的时候按 A/D 把自己挪进旁边琥珀色的门：\n它会把你垂直弹上去，一直弹到 30 米。");
 
         Zone(g, "Zone_L2_Air", new Vector3(38f, 3f, 6f), new Vector3(4f, 6f, 6f),
              "弹起来以后别松手：在空中按 D 往右边飘，落到右上角那个台子上。");

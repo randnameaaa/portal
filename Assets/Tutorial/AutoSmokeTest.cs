@@ -40,7 +40,7 @@ public class AutoSmokeTest : MonoBehaviour
 
     bool jumpOk, portalOk, playerPortalOk, messageOk, crateOk, buttonOk, revertOk, checkpointOk;
     // ---- 第二关 ----
-    bool linkOk, gateOpenOk, loopOk, launchOk, ledgeOk, backOk, bounceOk, exitOk;
+    bool linkOk, gateOpenOk, stripOk, loopOk, launchOk, ledgeOk, backOk, bounceOk, exitOk;
     bool linkStarted;
     float launchMaxY, backMaxY, bounceMaxY;
     StringBuilder sb = new StringBuilder();
@@ -244,6 +244,24 @@ public class AutoSmokeTest : MonoBehaviour
                 sb.AppendLine("从门口往南走 1.4s 后位置 " + p.ToString("F2") + "（z<17.7 就算进了第二关）");
                 sb.AppendLine("判定：第一关→第二关连通=" + linkOk);
 
+                // 阶段 85：站到 A1 / A2 中间那条 1.6m 实地上，确认不会漏下去
+                player.testDrive = Vector2.zero;
+                player.Teleport(new Vector3(32f, 0.3f, 6f), Quaternion.Euler(0f, 0f, 0f), 0f);
+                t0 = Time.time;
+                phase = 85;
+            }
+            return;
+        }
+
+        if (phase == 85)
+        {
+            if (t > 0.8f)
+            {
+                Vector3 p = player.transform.position;
+                stripOk = p.y > -0.2f && Mathf.Abs(p.x - 32f) < 1f;
+                sb.AppendLine("站在 A1 / A2 中间那块实地上，0.8s 后位置 " + p.ToString("F2"));
+                sb.AppendLine("判定：两扇门之间不会漏下去=" + stripOk);
+
                 // 阶段 9：第二关坠落井，从 A1 洞口上方自由落体
                 player.Teleport(new Vector3(30f, 1.5f, 6f), Quaternion.Euler(0f, 0f, 0f), 0f);
                 t0 = Time.time;
@@ -264,7 +282,7 @@ public class AutoSmokeTest : MonoBehaviour
                 sb.AppendLine("判定：坠落井加速到终端=" + loopOk);
 
                 // 用手把当前速度送进 A2 上方，模拟"掉到底时横移进中间那扇门"
-                player.Teleport(new Vector3(32.4f, 1.2f, 6f), Quaternion.Euler(0f, 0f, 0f), -35f);
+                player.Teleport(new Vector3(34f, 1.2f, 6f), Quaternion.Euler(0f, 0f, 0f), -35f);
                 launchMaxY = 1.2f;
                 t0 = Time.time;
                 phase = 10;
@@ -304,7 +322,7 @@ public class AutoSmokeTest : MonoBehaviour
             if (t > 1.5f)
             {
                 Vector3 p = player.transform.position;
-                bool nearA2 = Mathf.Abs(p.x - 32.4f) < 1.6f && Mathf.Abs(p.z - 6f) < 1.6f;
+                bool nearA2 = Mathf.Abs(p.x - 34f) < 1.6f && Mathf.Abs(p.z - 6f) < 1.6f;
                 backOk = nearA2 && backMaxY > 4f;
                 sb.AppendLine("从 8 米高落进 B2，1.5s 后位置 " + p.ToString("F2") +
                               "，这段最高 " + backMaxY.ToString("F2") + " m");
@@ -312,7 +330,7 @@ public class AutoSmokeTest : MonoBehaviour
 
                 // 阶段 12：慢慢跳进 A2，会不会在 A2/B2 之间越弹越高
                 player.testDrive = Vector2.zero;
-                player.Teleport(new Vector3(32.4f, 1.2f, 6f), Quaternion.Euler(0f, 0f, 0f), 0f);
+                player.Teleport(new Vector3(34f, 1.2f, 6f), Quaternion.Euler(0f, 0f, 0f), 0f);
                 bounceMaxY = 1.2f;
                 t0 = Time.time;
                 phase = 12;
@@ -397,14 +415,14 @@ public class AutoSmokeTest : MonoBehaviour
         if (!string.IsNullOrEmpty(extra)) sb.AppendLine(extra);
 
         bool pass = jumpOk && portalOk && playerPortalOk && crateOk && buttonOk &&
-                    revertOk && checkpointOk && linkOk && loopOk && launchOk && ledgeOk &&
+                    revertOk && checkpointOk && linkOk && stripOk && loopOk && launchOk && ledgeOk &&
                     backOk && bounceOk && exitOk;
         sb.AppendLine("汇总：跳跃=" + jumpOk + " 第0关穿门=" + portalOk +
                       " 玩家进第一关门=" + playerPortalOk + " 提示文字=" + messageOk +
                       " 箱子穿门=" + crateOk + " 按钮点亮=" + buttonOk +
                       " 按钮复原=" + revertOk + " 存档点=" + checkpointOk);
-        sb.AppendLine("第二关：连通=" + linkOk + " 坠落加速=" + loopOk + " 弹射高度=" + launchOk +
-                      " 横移到台=" + ledgeOk + " 掉回再弹=" + backOk +
+        sb.AppendLine("第二关：连通=" + linkOk + " 门间实地=" + stripOk + " 坠落加速=" + loopOk +
+                      " 弹射高度=" + launchOk + " 横移到台=" + ledgeOk + " 掉回再弹=" + backOk +
                       " 不越弹越高=" + bounceOk + " 终点=" + exitOk);
         sb.AppendLine(pass ? "RESULT: PASS" : "RESULT: FAIL");
 
