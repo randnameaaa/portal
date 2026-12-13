@@ -41,6 +41,10 @@ public class AutoSmokeTest : MonoBehaviour
     bool jumpOk, portalOk, playerPortalOk, messageOk, crateOk, buttonOk, revertOk, checkpointOk;
     // ---- 第二关 ----
     bool linkOk, gateOpenOk, stripOk, loopOk, launchOk, ledgeOk, backOk, bounceOk, exitOk;
+    // ---- 第三关 / 第四关 ----
+    bool l3To4Ok, l3LoopOk, l3PitOk, checkpointL3, swOpenOk, swCloseOk, l4ShortOk, l4ExitOk, swOpenChecked;
+    Transform l4Panel;
+    float l4PanelY0;
     bool linkStarted;
     float launchMaxY, backMaxY, bounceMaxY;
     StringBuilder sb = new StringBuilder();
@@ -362,6 +366,135 @@ public class AutoSmokeTest : MonoBehaviour
             {
                 exitOk = Level2Exit.Reached;
                 sb.AppendLine("终点触发器=" + exitOk);
+
+                // 阶段 14：第 3 关青色洞 → 第 4 关天花板（从 22 米平台往下跳）
+                player.testDrive = Vector2.zero;
+                player.Teleport(new Vector3(62f, 23.6f, 2f), Quaternion.Euler(0f, 0f, 0f), 0f);
+                t0 = Time.time;
+                phase = 14;
+            }
+            return;
+        }
+
+        // ---------------- 第三关 / 第四关 ----------------
+        if (phase == 14)
+        {
+            if (t > 1.6f)
+            {
+                Vector3 p = player.transform.position;
+                l3To4Ok = Mathf.Abs(p.x - 100f) < 2f && Mathf.Abs(p.z + 2f) < 2f && p.y < 13f && p.y > -1f;
+                sb.AppendLine("从第 3 关青色洞跳下，1.6s 后位置 " + p.ToString("F2") + "（应在第 4 关 100,-2 一带）");
+                sb.AppendLine("判定：第3关青色洞→第4关=" + l3To4Ok);
+
+                // 阶段 15：第 3 关琥珀洞 → 绕回入口上方天花板
+                player.Teleport(new Vector3(70f, 23.6f, 2f), Quaternion.Euler(0f, 0f, 0f), 0f);
+                t0 = Time.time;
+                phase = 15;
+            }
+            return;
+        }
+
+        if (phase == 15)
+        {
+            if (t > 1.6f)
+            {
+                Vector3 p = player.transform.position;
+                l3LoopOk = Mathf.Abs(p.x - 56.8f) < 2.5f && p.y > 21f && p.y < 23f;
+                sb.AppendLine("从第 3 关琥珀洞跳下，1.6s 后位置 " + p.ToString("F2") + "（应回到入口 56.8 上方）");
+                sb.AppendLine("判定：琥珀洞绕回入口=" + l3LoopOk);
+
+                // 阶段 16：先站进第 3 关的存档点，再跳进红框那口井
+                player.Teleport(new Vector3(56.8f, 22.3f, 5.5f), Quaternion.Euler(0f, 0f, 0f), 0f);
+                t0 = Time.time;
+                phase = 16;
+            }
+            return;
+        }
+
+        if (phase == 16)
+        {
+            if (t > 0.6f)
+            {
+                checkpointL3 = CheckpointState.HasSave && CheckpointState.Position.y > 21f;
+                player.Teleport(new Vector3(78f, 23f, 2f), Quaternion.Euler(0f, 0f, 0f), 0f);
+                t0 = Time.time;
+                phase = 17;
+            }
+            return;
+        }
+
+        if (phase == 17)
+        {
+            if (t > 3.2f)
+            {
+                Vector3 p = player.transform.position;
+                l3PitOk = checkpointL3 && p.y > 21f && Mathf.Abs(p.x - 56.8f) < 2.5f;
+                sb.AppendLine("第 3 关存档点 y=" + CheckpointState.Position.y.ToString("F2") +
+                              "；跳进红色那口井后 3.2s 位置 " + p.ToString("F2"));
+                sb.AppendLine("判定：红框井→回存档点=" + l3PitOk);
+
+                // 阶段 18：第 4 关计时开关，站上盘子门应该开
+                var roomF = GameObject.Find("RoomF");
+                l4Panel = roomF != null ? roomF.transform.Find("GatePanel") : null;
+                l4PanelY0 = l4Panel != null ? l4Panel.position.y : -99f;
+                player.Teleport(new Vector3(94f, 0.35f, -8f), Quaternion.Euler(0f, 0f, 0f), 0f);
+                t0 = Time.time;
+                phase = 18;
+            }
+            return;
+        }
+
+        if (phase == 18)
+        {
+            if (!swOpenChecked && t > 0.7f)
+            {
+                swOpenChecked = true;
+                float y = l4Panel != null ? l4Panel.position.y : 99f;
+                swOpenOk = y < l4PanelY0 - 2f;
+                sb.AppendLine("第 4 关门板 y: " + l4PanelY0.ToString("F2") + " → " + y.ToString("F2") + "（踩下开关应沉下去 3 米）");
+                sb.AppendLine("判定：计时开关开门=" + swOpenOk);
+            }
+            if (t > 5.6f)   // 4.5 秒开门 + 0.8 秒冷却 + 收门动画
+            {
+                float y = l4Panel != null ? l4Panel.position.y : -99f;
+                swCloseOk = Mathf.Abs(y - l4PanelY0) < 0.2f;
+                sb.AppendLine("5.6s 后门板 y=" + y.ToString("F2") + "（应回到 " + l4PanelY0.ToString("F2") + "）");
+                sb.AppendLine("判定：4.5 秒后自己关门=" + swCloseOk);
+
+                // 阶段 19：第 4 关捷径门 → 门口上方的天花板
+                player.Teleport(new Vector3(94f, 0.4f, -2f), Quaternion.Euler(0f, 0f, 0f), 0f);
+                t0 = Time.time;
+                phase = 19;
+            }
+            return;
+        }
+
+        if (phase == 19)
+        {
+            if (t > 2.2f)
+            {
+                Vector3 p = player.transform.position;
+                l4ShortOk = Mathf.Abs(p.x - 116f) < 2.5f && Mathf.Abs(p.z + 2f) < 2f && p.y > -1f;
+                sb.AppendLine("第 4 关踩捷径门后 2.2s 位置 " + p.ToString("F2") + "（应在门口上方 116,-2 一带落地）");
+                sb.AppendLine("判定：捷径门→门口=" + l4ShortOk);
+
+                // 阶段 20：走进终点小间
+                player.Teleport(new Vector3(121f, 0.6f, 0f), Quaternion.Euler(0f, 0f, 0f), 0f);
+                t0 = Time.time;
+                phase = 20;
+            }
+            return;
+        }
+
+        if (phase == 20)
+        {
+            if (t > 0.8f)
+            {
+                var hud = TutorialHUD.Instance;
+                l4ExitOk = hud != null && !string.IsNullOrEmpty(hud.persistentText) &&
+                           hud.persistentText.Contains("第四关");
+                sb.AppendLine("第 4 关终点 HUD 大字：" + (hud != null ? hud.persistentText : "(没有 HUD)"));
+                sb.AppendLine("判定：第 4 关终点=" + l4ExitOk);
                 Finish(null);
             }
             return;
@@ -416,7 +549,8 @@ public class AutoSmokeTest : MonoBehaviour
 
         bool pass = jumpOk && portalOk && playerPortalOk && crateOk && buttonOk &&
                     revertOk && checkpointOk && linkOk && stripOk && loopOk && launchOk && ledgeOk &&
-                    backOk && bounceOk && exitOk;
+                    backOk && bounceOk && exitOk &&
+                    l3To4Ok && l3LoopOk && l3PitOk && swOpenOk && swCloseOk && l4ShortOk && l4ExitOk;
         sb.AppendLine("汇总：跳跃=" + jumpOk + " 第0关穿门=" + portalOk +
                       " 玩家进第一关门=" + playerPortalOk + " 提示文字=" + messageOk +
                       " 箱子穿门=" + crateOk + " 按钮点亮=" + buttonOk +
@@ -424,6 +558,9 @@ public class AutoSmokeTest : MonoBehaviour
         sb.AppendLine("第二关：连通=" + linkOk + " 门间实地=" + stripOk + " 坠落加速=" + loopOk +
                       " 弹射高度=" + launchOk + " 横移到台=" + ledgeOk + " 掉回再弹=" + backOk +
                       " 不越弹越高=" + bounceOk + " 终点=" + exitOk);
+        sb.AppendLine("第三/四关：青洞→第4关=" + l3To4Ok + " 琥珀洞绕回=" + l3LoopOk +
+                      " 红井回存档点=" + l3PitOk + " 计时开门=" + swOpenOk +
+                      " 到点关门=" + swCloseOk + " 捷径门=" + l4ShortOk + " 第4关终点=" + l4ExitOk);
         sb.AppendLine(pass ? "RESULT: PASS" : "RESULT: FAIL");
 
         string text = sb.ToString();

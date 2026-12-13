@@ -61,6 +61,14 @@ public class CaptureScreens
                 new Pose("25_l2_look_down_shaft", new Vector3(30.0f, 30.0f, 6.0f), new Vector3(78f, 0f, 0f)),
                 new Pose("26_l1_gate_open",       new Vector3(19.0f, 1.7f, 20.8f), new Vector3(2f, 180f, 0f)),
                 new Pose("27_l2_look_back",       new Vector3(19.0f, 1.7f, 15.2f), new Vector3(2f, 0f, 0f)),
+                // ---- 第三关 / 第四关 ----
+                new Pose("28_l3_entry",           new Vector3(55.5f, 23.7f, 5.5f), new Vector3(6f, 104f, 0f)),
+                new Pose("29_l3_holes",           new Vector3(62.0f, 24.6f, 4.4f), new Vector3(48f, 180f, 0f)),
+                new Pose("30_l4_overview",        new Vector3(93.0f, 2.6f, -2.0f), new Vector3(6f, 90f, 0f)),
+                new Pose("31_l4_switch",          new Vector3(96.0f, 1.9f, -5.0f), new Vector3(22f, 228f, 0f)),
+                new Pose("32_l4_gate",            new Vector3(113.0f, 1.7f, -2.0f), new Vector3(0f, 90f, 0f)),
+                new Pose("33_l4_shortcut",        new Vector3(98.0f, 1.8f, 3.0f), new Vector3(16f, 219f, 0f)),
+                new Pose("34_l4_shortcut_down",   new Vector3(94.0f, 1.7f, -2.0f), new Vector3(84f, 180f, 0f)),
             };
 
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
@@ -69,20 +77,21 @@ public class CaptureScreens
 
             foreach (var pose in poses)
             {
-                player.position = new Vector3(pose.pos.x, 0.1f, pose.pos.z);
+                float feetY = pose.pos.y > 5f ? pose.pos.y - 1.6f : 0.1f;
+                player.position = new Vector3(pose.pos.x, feetY, pose.pos.z);
                 mainCam.transform.position = pose.pos;
                 mainCam.transform.rotation = Quaternion.Euler(pose.euler);
 
                 // 拍"门开着"的机位时，手动把门板按下去（编辑器里 ButtonPlate 的动画不跑）
+                // 注意：第 4 关也有一块同名 GatePanel，必须只动第 1 关那块（z≈18）
+                var panel = FindL1GatePanel();
                 if (pose.name == "26_l1_gate_open" || pose.name == "27_l2_look_back")
                 {
-                    var panel = GameObject.Find("GatePanel");
-                    if (panel != null) panel.transform.position = new Vector3(19f, -1.5f, 18.03f);
+                    if (panel != null) panel.position = new Vector3(19f, -1.5f, 18.03f);
                 }
                 else
                 {
-                    var panel = GameObject.Find("GatePanel");
-                    if (panel != null) panel.transform.position = new Vector3(19f, 1.5f, 18.03f);
+                    if (panel != null) panel.position = new Vector3(19f, 1.5f, 18.03f);
                 }
 
                 // 手动驱动门后相机的同步（编辑器非运行状态下 LateUpdate 不跑）
@@ -166,5 +175,15 @@ public class CaptureScreens
             Debug.LogError("[CaptureScreens] 失败：" + e);
             EditorApplication.Exit(1);
         }
+    }
+
+    /// <summary>
+    /// 场上有两块同名的 GatePanel（第 1 关出口门、第 4 关计时门），按位置只取第 1 关那块。
+    /// </summary>
+    private static Transform FindL1GatePanel()
+    {
+        foreach (var t in Object.FindObjectsOfType<Transform>())
+            if (t.name == "GatePanel" && t.position.z < 20.5f) return t;
+        return null;
     }
 }
