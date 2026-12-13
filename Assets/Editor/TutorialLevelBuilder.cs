@@ -101,8 +101,7 @@ public partial class TutorialLevelBuilder
         BuildPortals(root, mainCamera);
         BuildLevelOne(root, mainCamera);
         BuildLevelTwo(root, mainCamera);
-        BuildLevelThree(root, mainCamera);   // 第 3 关：三门之谜（代码在 TutorialLevelBuilder.Level34.cs）
-        BuildLevelFour(root, mainCamera);    // 第 4 关：四秒半
+        BuildLevelThree(root, mainCamera);   // 第 3 关：四秒半（代码在 TutorialLevelBuilder.Level3.cs）
         BuildLights(root);
         BuildHudAndZones(root);
 
@@ -178,8 +177,8 @@ public partial class TutorialLevelBuilder
         matScreenL2C = ScreenMat("Mat_PortalScreen_L2C", rtL2Launch, new Color(1f, 0.86f, 0.72f), 0.10f);
         matScreenL2D = ScreenMat("Mat_PortalScreen_L2D", rtL2Pad, new Color(1f, 0.86f, 0.72f), 0.10f);
 
-        // ---- 第 3、4 关的材质与门后贴图（放在 Level34 那个 partial 里） ----
-        PrepareLevelThreeFourAssets();
+        // ---- 第 3 关的材质与门后贴图（放在 Level3 那个 partial 里） ----
+        PrepareLevelThreeAssets();
     }
 
     static Material Mat(string name, Color c, float smoothness = 0.1f, float metallic = 0f)

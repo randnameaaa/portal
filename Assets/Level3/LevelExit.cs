@@ -4,7 +4,7 @@ using UnityEngine;
 /// 通用终点：玩家走进触发器，屏幕上方显示一句通关大字。
 ///
 /// 和 Level2Exit 的区别只有一点：这里不带 static 状态，
-/// 所以一局里可以有多个终点（第 2 关一个、第 4 关一个），不会互相顶掉。
+/// 所以一局里可以有多个终点（第 2 关一个、第 3 关一个），不会互相顶掉。
 /// </summary>
 [RequireComponent(typeof(BoxCollider))]
 public class LevelExit : MonoBehaviour

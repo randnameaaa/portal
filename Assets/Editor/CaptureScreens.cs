@@ -61,14 +61,13 @@ public class CaptureScreens
                 new Pose("25_l2_look_down_shaft", new Vector3(30.0f, 30.0f, 6.0f), new Vector3(78f, 0f, 0f)),
                 new Pose("26_l1_gate_open",       new Vector3(19.0f, 1.7f, 20.8f), new Vector3(2f, 180f, 0f)),
                 new Pose("27_l2_look_back",       new Vector3(19.0f, 1.7f, 15.2f), new Vector3(2f, 0f, 0f)),
-                // ---- 第三关 / 第四关 ----
-                new Pose("28_l3_entry",           new Vector3(55.5f, 23.7f, 5.5f), new Vector3(6f, 104f, 0f)),
-                new Pose("29_l3_holes",           new Vector3(62.0f, 24.6f, 4.4f), new Vector3(48f, 180f, 0f)),
-                new Pose("30_l4_overview",        new Vector3(93.0f, 2.6f, -2.0f), new Vector3(6f, 90f, 0f)),
-                new Pose("31_l4_switch",          new Vector3(96.0f, 1.9f, -5.0f), new Vector3(22f, 228f, 0f)),
-                new Pose("32_l4_gate",            new Vector3(113.0f, 1.7f, -2.0f), new Vector3(0f, 90f, 0f)),
-                new Pose("33_l4_shortcut",        new Vector3(98.0f, 1.8f, 3.0f), new Vector3(16f, 219f, 0f)),
-                new Pose("34_l4_shortcut_down",   new Vector3(94.0f, 1.7f, -2.0f), new Vector3(84f, 180f, 0f)),
+                // ---- 第三关「四秒半」 ----
+                new Pose("28_l3_entry",           new Vector3(55.2f, 23.7f, 5.5f), new Vector3(6f, 117f, 0f)),
+                new Pose("29_l3_overview",        new Vector3(78.0f, 25.0f, 9.0f), new Vector3(6f, 234f, 0f)),
+                new Pose("30_l3_switch",          new Vector3(58.0f, 23.8f, -5.0f), new Vector3(27f, 214f, 0f)),
+                new Pose("31_l3_gate",            new Vector3(75.0f, 23.7f, -2.0f), new Vector3(0f, 90f, 0f)),
+                new Pose("32_l3_shortcut",        new Vector3(58.0f, 23.7f, 2.0f), new Vector3(21f, 207f, 0f)),
+                new Pose("33_l3_ceiling",         new Vector3(77.6f, 23.0f, -2.0f), new Vector3(-78f, 90f, 0f)),
             };
 
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);

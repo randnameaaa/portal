@@ -1,12 +1,12 @@
 using UnityEngine;
 
 /// <summary>
-/// 计时开关（第 4 关）：踩一下盘，门开固定秒数，然后自己关回去。
+/// 计时开关（第 3 关）：踩一下盘，门开固定秒数，然后自己关回去。
 ///
 /// 和 ButtonPlate 的区别：
 ///   ButtonPlate 是「压着才开、走开就关」，适合"用箱子顶住"的机关；
 ///   这里是「按一下就开一段时间」，所以要跑 —— 而且这段距离通常跑不到，
-///   玩家得自己找一条更短的路（第 4 关那条路是一扇门）。
+///   玩家得自己找一条更短的路（第 3 关那条路是一扇地板门）。
 ///
 /// 用完要等玩家离开盘子才能再踩一次，免得站在上面反复触发。
 /// </summary>
@@ -30,6 +30,8 @@ public class TimedSwitch : MonoBehaviour
 
     private Vector3 plateBase;
     private Vector3 gateBase;
+    private Bounds gateVolume;              // 关门后门板占据的空间，用来判断"人还站在门洞里"
+    private PlayerController player;        // 缓存，别每帧 FindObjectOfType
     private float press;                    // 0..1 动画值
     private float timer;                    // 剩余开门时间
     private float cool;                     // 冷却
@@ -43,19 +45,43 @@ public class TimedSwitch : MonoBehaviour
 
         plateBase = plate != null ? plate.position : transform.position;
         gateBase = gatePanel != null ? gatePanel.position : Vector3.zero;
+        if (gatePanel != null)
+        {
+            var r = gatePanel.GetComponentInChildren<Renderer>();
+            // 门洞体积：门板的世界尺寸各边放宽 0.3 米
+            gateVolume = new Bounds(gateBase, (r != null ? r.bounds.size : new Vector3(1f, 3f, 2.4f))
+                                             + Vector3.one * 0.6f);
+        }
         SyncVisual(false);
+    }
+
+    private PlayerController Player
+    {
+        get
+        {
+            if (player == null) player = Object.FindObjectOfType<PlayerController>();
+            return player;
+        }
     }
 
     /// <summary>玩家是不是站在这块盘上（水平落在盘面范围、竖直贴着盘面）。</summary>
     private bool PlayerOn(Vector3 c)
     {
-        var player = Object.FindObjectOfType<PlayerController>();
-        if (player == null) return false;
+        var p = Player;
+        if (p == null) return false;
 
-        Vector3 p = player.transform.position;
-        return Mathf.Abs(p.x - c.x) < 1.05f
-            && Mathf.Abs(p.z - c.z) < 1.05f
-            && p.y > c.y - 0.3f && p.y < c.y + 0.9f;
+        Vector3 pos = p.transform.position;
+        return Mathf.Abs(pos.x - c.x) < 1.05f
+            && Mathf.Abs(pos.z - c.z) < 1.05f
+            && pos.y > c.y - 0.3f && pos.y < c.y + 0.9f;
+    }
+
+    /// <summary>玩家（身体中段）是不是在关门后的门洞体积里 —— 是的话先别关，别把人夹住。</summary>
+    private bool PlayerInGate()
+    {
+        var p = Player;
+        if (p == null) return false;
+        return gateVolume.Contains(p.transform.position + Vector3.up * 0.9f);
     }
 
     void Update()
@@ -63,7 +89,12 @@ public class TimedSwitch : MonoBehaviour
         if (timer > 0f)
         {
             timer -= Time.deltaTime;
-            if (timer <= 0f) Close();
+            // 人还站在门洞里就先别关，等他走开（否则门板会从人身上穿过去）
+            if (timer <= 0f)
+            {
+                if (gatePanel != null && PlayerInGate()) timer = 0.2f;
+                else Close();
+            }
         }
         if (cool > 0f) cool -= Time.deltaTime;
 
@@ -106,8 +137,9 @@ public class TimedSwitch : MonoBehaviour
         cool = releaseSeconds;
         SyncVisual(false);
 
-        if (TutorialHUD.Instance != null)
-            TutorialHUD.Instance.SetPersistent("");
+        var hud = TutorialHUD.Instance;
+        // 只清自己那句，别把别人正在显示的提示一起抹掉
+        if (hud != null && message == hud.persistentText) hud.SetPersistent("");
 
         Debug.Log("[TimedSwitch] 关门");
     }
