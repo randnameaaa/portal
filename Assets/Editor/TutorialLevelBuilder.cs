@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 ///
 /// 生成结果：Assets/Scenes/Level01_Tutorial.unity
 /// </summary>
-public class TutorialLevelBuilder
+public partial class TutorialLevelBuilder
 {
     const string ScenePath = "Assets/Scenes/Level01_Tutorial.unity";
     const string MatDir = "Assets/Level/Materials";
@@ -101,6 +101,8 @@ public class TutorialLevelBuilder
         BuildPortals(root, mainCamera);
         BuildLevelOne(root, mainCamera);
         BuildLevelTwo(root, mainCamera);
+        BuildLevelThree(root, mainCamera);   // 第 3 关：三门之谜（代码在 TutorialLevelBuilder.Level34.cs）
+        BuildLevelFour(root, mainCamera);    // 第 4 关：四秒半
         BuildLights(root);
         BuildHudAndZones(root);
 
@@ -175,6 +177,9 @@ public class TutorialLevelBuilder
         matScreenL2B = ScreenMat("Mat_PortalScreen_L2B", rtL2Ceil, new Color(0.72f, 0.92f, 1f), 0.10f);
         matScreenL2C = ScreenMat("Mat_PortalScreen_L2C", rtL2Launch, new Color(1f, 0.86f, 0.72f), 0.10f);
         matScreenL2D = ScreenMat("Mat_PortalScreen_L2D", rtL2Pad, new Color(1f, 0.86f, 0.72f), 0.10f);
+
+        // ---- 第 3、4 关的材质与门后贴图（放在 Level34 那个 partial 里） ----
+        PrepareLevelThreeFourAssets();
     }
 
     static Material Mat(string name, Color c, float smoothness = 0.1f, float metallic = 0f)
@@ -767,7 +772,10 @@ public class TutorialLevelBuilder
 
         Box(g, "FinFloor", new Vector3(50f, 21.9f, 6f), new Vector3(8f, 0.2f, 8f), matLevel2Floor);
         Box(g, "FinCeil", new Vector3(50f, 26.1f, 6f), new Vector3(8f, 0.2f, 8f), matLevel2Wall);
-        Box(g, "Fin_E", new Vector3(54.1f, 24f, 6f), new Vector3(0.2f, 4.4f, 8f), matLevel2Wall);
+        // 东墙：z[4,7] 开一个 3 米宽、3 米高的门洞 —— 走过去就是第 3 关
+        Box(g, "Fin_E_S", new Vector3(54.1f, 24f, 2.95f), new Vector3(0.2f, 4.4f, 2.1f), matLevel2Wall);
+        Box(g, "Fin_E_N", new Vector3(54.1f, 24f, 8.55f), new Vector3(0.2f, 4.4f, 3.1f), matLevel2Wall);
+        Box(g, "Fin_E_Top", new Vector3(54.1f, 25.6f, 5.5f), new Vector3(0.2f, 1.2f, 3f), matLevel2Wall);
         Box(g, "Fin_N", new Vector3(50f, 24f, 10.1f), new Vector3(8f, 4.4f, 0.2f), matLevel2Wall);
         Box(g, "Fin_S", new Vector3(50f, 24f, 1.9f), new Vector3(8f, 4.4f, 0.2f), matLevel2Wall);
 
