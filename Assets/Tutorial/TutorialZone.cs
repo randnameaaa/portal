@@ -28,7 +28,11 @@ public class TutorialZone : MonoBehaviour
             var pc = other.GetComponent<PlayerController>();
             if (pc != null)
             {
-                Vector3 p = new Vector3(transform.position.x, 0.05f, transform.position.z);
+                // 存档点的 y 取「触发区底面 + 5cm」：
+                // 第 3、4 关的存档点都不在 0 米地面上（第 3 关在 22 米高的平台上）
+                var bc = GetComponent<BoxCollider>();
+                float bottomY = transform.position.y + bc.center.y - bc.size.y * 0.5f;
+                Vector3 p = new Vector3(transform.position.x, bottomY + 0.05f, transform.position.z);
                 pc.SetRespawnPoint(p);
                 // 记进全局存档：按 R 重载场景后从这里开始
                 CheckpointState.Save(p, other.transform.eulerAngles.y);
