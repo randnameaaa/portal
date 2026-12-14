@@ -102,6 +102,7 @@ public partial class TutorialLevelBuilder
         BuildLevelOne(root, mainCamera);
         BuildLevelTwo(root, mainCamera);
         BuildLevelThree(root, mainCamera);   // 第 3 关：四秒半（代码在 TutorialLevelBuilder.Level3.cs）
+        BuildLevelFour(root, mainCamera);    // 第 4 关：借光（代码在 TutorialLevelBuilder.Level4.cs）
         BuildLights(root);
         BuildHudAndZones(root);
 
@@ -179,6 +180,9 @@ public partial class TutorialLevelBuilder
 
         // ---- 第 3 关的材质与门后贴图（放在 Level3 那个 partial 里） ----
         PrepareLevelThreeAssets();
+
+        // ---- 第 4 关的材质、发光材质与门后贴图 ----
+        PrepareLevelFourAssets();
     }
 
     static Material Mat(string name, Color c, float smoothness = 0.1f, float metallic = 0f)

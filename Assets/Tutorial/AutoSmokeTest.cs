@@ -43,6 +43,13 @@ public class AutoSmokeTest : MonoBehaviour
     bool linkOk, gateOpenOk, stripOk, loopOk, launchOk, ledgeOk, backOk, bounceOk, exitOk;
     // ---- 第三关 ----
     bool l3EntryOk, swOpenOk, swCloseOk, l3ShortOk, l3ExitOk, swOpenChecked;
+    // ---- 第四关 ----
+    bool l4EntryOk, beamBlockOk, beamOpenOk, jumpLowOk, jumpCrateOk, l4ExitOk;
+    BeamSystem beam4;
+    BeamReceiver receiver4;
+    Transform l4GatePanel;
+    float l4GateY0, jump4Max;
+    bool l4JumpPending;
     Transform l3Panel;
     float l3PanelY0;
     bool linkStarted;
@@ -455,6 +462,152 @@ public class AutoSmokeTest : MonoBehaviour
                            hud.persistentText.Contains("第三关");
                 sb.AppendLine("第 3 关终点 HUD 大字：" + (hud != null ? hud.persistentText : "(没有 HUD)"));
                 sb.AppendLine("判定：第 3 关终点=" + l3ExitOk);
+
+                // 阶段 18：接着往东走过门洞，进第 4 关
+                player.Teleport(new Vector3(83f, 22.08f, -2f), Quaternion.Euler(0f, 90f, 0f), 0f);
+                t0 = Time.time;
+                phase = 18;
+            }
+            return;
+        }
+
+        if (phase == 18)
+        {
+            player.testDrive = t < 1.8f ? new Vector2(0f, 1f) : Vector2.zero;
+
+            if (t > 1.8f)
+            {
+                l4EntryOk = player.transform.position.x > 87.5f && player.respawnPosition.x > 86.5f;
+                sb.AppendLine("走到 x=" + player.transform.position.x.ToString("F2") +
+                              "，存档点 x=" + player.respawnPosition.x.ToString("F2"));
+                sb.AppendLine("判定：第 4 关进门=" + l4EntryOk);
+
+                beam4 = Object.FindObjectOfType<BeamSystem>();
+                receiver4 = Object.FindObjectOfType<BeamReceiver>();
+                var gp = GameObject.Find("GatePanel_L4");
+                if (gp != null) { l4GatePanel = gp.transform; l4GateY0 = l4GatePanel.position.y; }
+
+                if (beam4 == null || receiver4 == null || l4GatePanel == null)
+                {
+                    sb.AppendLine("ERROR 找不到光束 / 接收器 / 第四关门板");
+                    Finish(null);
+                    return;
+                }
+
+                // 阶段 19：光被箱子挡着，接收器不亮
+                t0 = Time.time;
+                phase = 19;
+            }
+            return;
+        }
+
+        if (phase == 19)
+        {
+            if (t > 0.4f)
+            {
+                beamBlockOk = !beam4.ReachedReceiver && !receiver4.IsHit &&
+                              Mathf.Abs(l4GatePanel.position.y - l4GateY0) < 0.05f;
+                sb.AppendLine("光被挡：打到接收器=" + beam4.ReachedReceiver +
+                              " 接收器亮=" + receiver4.IsHit +
+                              " 门板位移=" + (l4GatePanel.position.y - l4GateY0).ToString("F2"));
+                sb.AppendLine("判定：箱子挡光=" + beamBlockOk);
+
+                // 把箱子搬出光路
+                var crateGo = GameObject.Find("Crate_L4");
+                if (crateGo != null)
+                {
+                    var rb4 = crateGo.GetComponent<Rigidbody>();
+                    if (rb4 != null) rb4.isKinematic = true;
+                    crateGo.transform.position = new Vector3(92f, 22.34f, 0f);
+                }
+
+                t0 = Time.time;
+                phase = 20;
+            }
+            return;
+        }
+
+        if (phase == 20)
+        {
+            if (t > 0.9f)
+            {
+                beamOpenOk = beam4.ReachedReceiver && receiver4.IsHit &&
+                             (l4GatePanel.position.y - l4GateY0) < -2.5f;
+                sb.AppendLine("箱子移开：打到接收器=" + beam4.ReachedReceiver +
+                              " 接收器亮=" + receiver4.IsHit +
+                              " 门板位移=" + (l4GatePanel.position.y - l4GateY0).ToString("F2") +
+                              " 光束段数=" + beam4.SegmentCount);
+                sb.AppendLine("判定：光穿门开门=" + beamOpenOk);
+
+                // 阶段 21：站在平台西侧的空地上跳，够不到 1.75 米的平台顶
+                player.Teleport(new Vector3(107.5f, 22.04f, 3.5f), Quaternion.Euler(0f, 90f, 0f), 0f);
+                jump4Max = 22.04f;
+                l4JumpPending = true;
+                t0 = Time.time;
+                phase = 21;
+            }
+            return;
+        }
+
+        if (phase == 21)
+        {
+            if (l4JumpPending) { player.testJump = true; l4JumpPending = false; }
+            jump4Max = Mathf.Max(jump4Max, player.transform.position.y);
+
+            if (t > 1.1f)
+            {
+                jumpLowOk = jump4Max < 23.70f;
+                sb.AppendLine("地面起跳最高 y=" + jump4Max.ToString("F2") + "（平台顶 23.75）");
+                sb.AppendLine("判定：地面跳不上台=" + jumpLowOk);
+
+                // 把箱子摆在平台西边当台阶
+                var crateGo = GameObject.Find("Crate_L4");
+                if (crateGo != null)
+                {
+                    var rb4 = crateGo.GetComponent<Rigidbody>();
+                    if (rb4 != null) rb4.isKinematic = true;
+                    crateGo.transform.position = new Vector3(108.2f, 22.34f, 3.5f);
+                }
+
+                player.Teleport(new Vector3(108.2f, 22.78f, 3.5f), Quaternion.Euler(0f, 90f, 0f), 0f);
+                jump4Max = 22.68f;
+                l4JumpPending = true;
+                t0 = Time.time;
+                phase = 22;
+            }
+            return;
+        }
+
+        if (phase == 22)
+        {
+            jump4Max = Mathf.Max(jump4Max, player.transform.position.y);
+            if (t > 0.15f && l4JumpPending) { player.testJump = true; l4JumpPending = false; }
+
+            if (t > 1.1f)
+            {
+                jumpCrateOk = jump4Max > 23.80f;
+                sb.AppendLine("箱子顶起跳最高 y=" + jump4Max.ToString("F2"));
+                sb.AppendLine("判定：垫箱子上台=" + jumpCrateOk);
+
+                // 阶段 23：站上平台，走进终点小间
+                player.Teleport(new Vector3(110.6f, 23.78f, 3.5f), Quaternion.Euler(0f, 90f, 0f), 0f);
+                t0 = Time.time;
+                phase = 23;
+            }
+            return;
+        }
+
+        if (phase == 23)
+        {
+            player.testDrive = t < 1.3f ? new Vector2(0f, 1f) : Vector2.zero;
+
+            if (t > 1.3f)
+            {
+                var hud = TutorialHUD.Instance;
+                l4ExitOk = hud != null && !string.IsNullOrEmpty(hud.persistentText) &&
+                           hud.persistentText.Contains("第四关");
+                sb.AppendLine("第 4 关终点 HUD：" + (hud != null ? hud.persistentText : "(空)"));
+                sb.AppendLine("判定：第 4 关终点=" + l4ExitOk);
                 Finish(null);
             }
             return;
@@ -465,7 +618,10 @@ public class AutoSmokeTest : MonoBehaviour
 
     void StartCrateTest()
     {
-        crate = Object.FindObjectOfType<Carryable>();
+        // 场上现在有两个 Carryable（第一关的 Crate_Throw、第四关的 Crate_L4），
+        // 这里必须点名拿第一关那个，否则 FindObjectOfType 可能返回第四关的箱子。
+        var crateGo = GameObject.Find("Crate_Throw");
+        crate = crateGo != null ? crateGo.GetComponent<Carryable>() : null;
         plate = Object.FindObjectOfType<ButtonPlate>();
 
         if (crate == null || plate == null || crate.body == null)
@@ -510,7 +666,8 @@ public class AutoSmokeTest : MonoBehaviour
         bool pass = jumpOk && portalOk && playerPortalOk && crateOk && buttonOk &&
                     revertOk && checkpointOk && linkOk && stripOk && loopOk && launchOk && ledgeOk &&
                     backOk && bounceOk && exitOk &&
-                    l3EntryOk && swOpenOk && swCloseOk && l3ShortOk && l3ExitOk;
+                    l3EntryOk && swOpenOk && swCloseOk && l3ShortOk && l3ExitOk &&
+                    l4EntryOk && beamBlockOk && beamOpenOk && jumpLowOk && jumpCrateOk && l4ExitOk;
         sb.AppendLine("汇总：跳跃=" + jumpOk + " 第0关穿门=" + portalOk +
                       " 玩家进第一关门=" + playerPortalOk + " 提示文字=" + messageOk +
                       " 箱子穿门=" + crateOk + " 按钮点亮=" + buttonOk +
@@ -520,6 +677,8 @@ public class AutoSmokeTest : MonoBehaviour
                       " 不越弹越高=" + bounceOk + " 终点=" + exitOk);
         sb.AppendLine("第三关：进门=" + l3EntryOk + " 计时开门=" + swOpenOk +
                       " 到点关门=" + swCloseOk + " 捷径门=" + l3ShortOk + " 终点=" + l3ExitOk);
+        sb.AppendLine("第四关：进门=" + l4EntryOk + " 箱子挡光=" + beamBlockOk + " 光穿门开门=" + beamOpenOk +
+                      " 地面跳不上台=" + jumpLowOk + " 垫箱上台=" + jumpCrateOk + " 终点=" + l4ExitOk);
         sb.AppendLine(pass ? "RESULT: PASS" : "RESULT: FAIL");
 
         string text = sb.ToString();

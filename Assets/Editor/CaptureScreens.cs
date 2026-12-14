@@ -68,6 +68,12 @@ public class CaptureScreens
                 new Pose("31_l3_gate",            new Vector3(75.0f, 23.7f, -2.0f), new Vector3(0f, 90f, 0f)),
                 new Pose("32_l3_shortcut",        new Vector3(58.0f, 23.7f, 2.0f), new Vector3(21f, 207f, 0f)),
                 new Pose("33_l3_ceiling",         new Vector3(77.6f, 23.0f, -2.0f), new Vector3(-78f, 90f, 0f)),
+                // ---- 第 4 关 ----
+                new Pose("34_l4_entry",           new Vector3(87.2f, 23.7f, -2.0f), new Vector3(4f, 96f, 0f)),
+                new Pose("35_l4_beam",            new Vector3(89.5f, 23.2f, -11.5f), new Vector3(-3f, 40f, 0f)),
+                new Pose("36_l4_receiver",        new Vector3(103.0f, 23.6f, -7.0f), new Vector3(8f, 205f, 0f)),
+                new Pose("37_l4_platform",        new Vector3(106.5f, 23.7f, 3.5f), new Vector3(-6f, 90f, 0f)),
+                new Pose("38_l4_overview",        new Vector3(96.0f, 26.0f, 6.0f), new Vector3(16f, 128f, 0f)),
             };
 
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
@@ -92,6 +98,9 @@ public class CaptureScreens
                 {
                     if (panel != null) panel.position = new Vector3(19f, 1.5f, 18.03f);
                 }
+
+                // 第 4 关：按机位摆好箱子，让光一会儿被挡、一会儿打穿门打到接收器
+                SetupL4Beam(pose.name);
 
                 // 手动驱动门后相机的同步（编辑器非运行状态下 LateUpdate 不跑）
                 foreach (var sync in Object.FindObjectsOfType<PortalCameraSync>())
@@ -184,5 +193,38 @@ public class CaptureScreens
         foreach (var t in Object.FindObjectsOfType<Transform>())
             if (t.name == "GatePanel" && t.position.z < 20.5f) return t;
         return null;
+    }
+
+    /// <summary>
+    /// 第 4 关截图前的摆位：箱子挡在光路上 / 搬开，门板关着 / 缩进地板，
+    /// 然后手动驱动一次光束（非运行状态 Update 不跑）。
+    /// </summary>
+    private static void SetupL4Beam(string poseName)
+    {
+        bool through = poseName == "36_l4_receiver" || poseName == "37_l4_platform" || poseName == "38_l4_overview";
+
+        var crate = GameObject.Find("Crate_L4");
+        if (crate != null)
+        {
+            var rb = crate.GetComponent<Rigidbody>();
+            if (rb != null) rb.isKinematic = true;
+            crate.transform.position = through ? new Vector3(92f, 22.34f, 0f)
+                                               : new Vector3(92f, 22.34f, -6f);
+        }
+
+        var gpanel = GameObject.Find("GatePanel_L4");
+        if (gpanel != null)
+            gpanel.transform.position = through ? new Vector3(112.1f, 22.25f, 3.5f)
+                                                : new Vector3(112.1f, 25.25f, 3.5f);
+
+        Physics.SyncTransforms();
+
+        var beam = Object.FindObjectOfType<BeamSystem>();
+        if (beam != null) beam.Refresh();
+
+        // 编辑器里 BeamReceiver.Update 不跑，透镜材质得手动换
+        var recv = Object.FindObjectOfType<BeamReceiver>();
+        if (recv != null && recv.lens != null)
+            recv.lens.sharedMaterial = through ? recv.activeMaterial : recv.idleMaterial;
     }
 }

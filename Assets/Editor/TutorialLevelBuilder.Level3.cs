@@ -162,7 +162,9 @@ public partial class TutorialLevelBuilder
         // ---------- 终点小间 ----------
         Box(g, "FinFloor", new Vector3(83f, fy, 0f), new Vector3(6f, 0.2f, 8f), matL3Floor);
         Box(g, "FinCeil", new Vector3(83f, y0 + 4.1f, 0f), new Vector3(6f, 0.2f, 8f), matL3Wall);
-        Box(g, "Fin_E", new Vector3(86.1f, y0 + 2f, 0f), new Vector3(0.2f, 4f, 8f), matL3Wall);
+        // 东墙：z[-4,0] × y[22,25] 是通往第四关的门洞，其余封住
+        Box(g, "Fin_E_S", new Vector3(86.1f, y0 + 2f, 2f), new Vector3(0.2f, 4f, 4f), matL3Wall);
+        Box(g, "Fin_E_Top", new Vector3(86.1f, y0 + 3.5f, -2f), new Vector3(0.2f, 1f, 4f), matL3Wall);
         Box(g, "Fin_N", new Vector3(83f, y0 + 2f, 4.1f), new Vector3(6f, 4f, 0.2f), matL3Wall);
         Box(g, "Fin_S", new Vector3(83f, y0 + 2f, -4.1f), new Vector3(6f, 4f, 0.2f), matL3Wall);
 
@@ -202,13 +204,13 @@ public partial class TutorialLevelBuilder
     // =============================================================
     // 小工具（第三关专用）
     // =============================================================
-    /// <summary>造一个门节点：-90 = 地板门（法线朝上），+90 = 天花板门（法线朝下）。</summary>
-    static Transform PortalNode(Transform parent, string name, Vector3 pos, float pitchDeg)
+    /// <summary>造一个门节点：pitch -90 = 地板门（法线朝上），+90 = 天花板门（法线朝下），yaw 用来做竖直的墙门。</summary>
+    static Transform PortalNode(Transform parent, string name, Vector3 pos, float pitchDeg, float yawDeg = 0f)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
         go.transform.position = pos;
-        go.transform.rotation = Quaternion.Euler(pitchDeg, 0f, 0f);
+        go.transform.rotation = Quaternion.Euler(pitchDeg, yawDeg, 0f);
         return go.transform;
     }
 

@@ -19,6 +19,7 @@ public class PlayerController : MonoBehaviour
     public Vector3 respawnPosition;       // 掉出世界后回到的位置
 
     [HideInInspector] public Vector2 testDrive;   // 自动测试用：模拟按方向键（x=A/D，y=S/W）
+    [HideInInspector] public bool testJump;       // 自动测试用：模拟按一次空格
 
     private CharacterController cc;
     private float pitch = 0f;             // 抬头/低头角度
@@ -110,10 +111,12 @@ public class PlayerController : MonoBehaviour
         }
 
         // ---- 4. 跳跃（带输入缓冲，落地前一瞬按下也算） ----
-        if (Input.GetKeyDown(KeyCode.Space))
+        if (Input.GetKeyDown(KeyCode.Space) || testJump)
             jumpBufferTimer = jumpBufferTime;
         else
             jumpBufferTimer -= Time.deltaTime;
+
+        testJump = false;
 
         if (jumpBufferTimer > 0f && coyoteTimer > 0f)
         {
