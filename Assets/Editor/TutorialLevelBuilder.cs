@@ -1056,32 +1056,12 @@ public partial class TutorialLevelBuilder
              "绿色的门通向第一关 —— 走进去。");
 
         // ---------------- 第一关 ----------------
-        Zone(g, "Zone_L1_Entry", new Vector3(17.6f, 2f, 24f), new Vector3(4.8f, 4f, 9f),
-             "【第一关】右边那面透明墙后面有个按钮，人过不去。\n地上这个橙色箱子可以搬：按 E 拿起，再按 E 放下。",
-             true);
-
-        Zone(g, "Zone_L1_Portal", new Vector3(20.5f, 1.4f, 24f), new Vector3(4.4f, 2.8f, 6f),
-             "地板上这个发光的方洞是传送门，它通到玻璃墙后面的天花板。\n把箱子丢进去，它会从那边掉下来砸中按钮 —— 别自己跳进去，你会被卡在墙后面。");
-
-        Zone(g, "Zone_L1_Gate", new Vector3(19f, 1.6f, 19.3f), new Vector3(2.6f, 3.2f, 2.6f),
-             "出口。南墙上这扇门要等按钮点亮之后才会收进地板。");
+        // 只有第 0 关有文字指引，第一关往后一律留空：靠玩家自己看、自己试。
+        // 存档点仍然靠这些 Zone 的 Collider，所以只保留带 checkpoint 的那几个。
+        Zone(g, "Zone_L1_Entry", new Vector3(17.6f, 2f, 24f), new Vector3(4.8f, 4f, 9f), "", true);
 
         // ---------------- 第二关 ----------------
-        Zone(g, "Zone_L2_Entry", new Vector3(19f, 1.8f, 14.5f), new Vector3(6f, 3.6f, 6f),
-             "【第二关】34 米高的竖井。地板上有三个洞：最左边那个是青色的，右边两个是琥珀色的。",
-             true);
-
-        Zone(g, "Zone_L2_Shaft", new Vector3(30f, 2.4f, 6f), new Vector3(6f, 4.8f, 6f),
-             "青色那对门上下对齐 —— 跳进青色那个洞，你会一圈一圈往下掉，越掉越快。");
-
-        Zone(g, "Zone_L2_Switch", new Vector3(34f, 2.4f, 6f), new Vector3(7f, 4.8f, 6f),
-             "掉到底的时候按 A/D 把自己挪进旁边琥珀色的门：\n它会把你垂直弹上去，一直弹到 30 米。");
-
-        Zone(g, "Zone_L2_Air", new Vector3(38f, 3f, 6f), new Vector3(4f, 6f, 6f),
-             "弹起来以后别松手：在空中按 D 往右边飘，落到右上角那个台子上。");
-
-        Zone(g, "Zone_L2_Exit", new Vector3(44f, 24.5f, 6f), new Vector3(6f, 5f, 8f),
-             "台子尽头就是出口 —— 走进去。");
+        Zone(g, "Zone_L2_Entry", new Vector3(19f, 1.8f, 14.5f), new Vector3(6f, 3.6f, 6f), "", true);
     }
 
     static void Zone(Transform parent, string name, Vector3 center, Vector3 size, string msg, bool checkpoint = false)

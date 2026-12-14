@@ -180,15 +180,8 @@ partial class TutorialLevelBuilder
         var exit = exitGo.AddComponent<LevelExit>();
         exit.message = "第四关完成 —— 光替你走了那条你走不了的路。";
 
-        // ---------- 提示 ----------
-        Zone(g, "Zone_L4_Entry", new Vector3(89f, L4Y + 1.6f, -2f), new Vector3(4f, 3.2f, 6f),
-             "【第四关】搬走挡光的箱子，让光自己走过去。", true);
-        Zone(g, "Zone_L4_Crate", new Vector3(92f, L4Y + 1.3f, L4BeamZ), new Vector3(3f, 2.6f, 3f),
-             "光被这个箱子挡住了。按 E 把它抱起来。");
-        Zone(g, "Zone_L4_Recv", new Vector3(100f, L4Y + 1.3f, -11f), new Vector3(4f, 2.6f, 4f),
-             "光从北墙那扇门里出来，正打在接收器上。");
-        Zone(g, "Zone_L4_Plat", new Vector3(108f, L4Y + 1.5f, 3.5f), new Vector3(3f, 3f, 4f),
-             "门开在 1.75 米高，你跳不上去 —— 把箱子搬到平台下面当台阶。");
+        // ---------- 存档点（只有第 0 关有文字指引） ----------
+        Zone(g, "Zone_L4_Entry", new Vector3(89f, L4Y + 1.6f, -2f), new Vector3(4f, 3.2f, 6f), "", true);
 
         // ---------- 灯 ----------
         PointLight(g, "L4Light_Entry", new Vector3(90f, L4Y + 4f, -2f), new Color(0.75f, 0.85f, 1f, 1f), 1.1f, 14f);

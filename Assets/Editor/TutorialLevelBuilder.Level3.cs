@@ -144,7 +144,7 @@ public partial class TutorialLevelBuilder
         sw.gateSlide = -3f;
         sw.openSeconds = 4.5f;
         sw.indicator = lamp;
-        sw.message = "门开了 —— 4.5 秒。跑过去来不及，钻地上的门。";
+        sw.message = "";
 
         // ---------- 捷径：地板门（开关旁）→ 门口上方的天花板 ----------
         RimRing(g, "RimShort", new Vector3(L3ShortIn.x, y0 + 0.03f, L3ShortIn.z), matRimGreen);
@@ -188,17 +188,8 @@ public partial class TutorialLevelBuilder
         var zones = new GameObject("Level3Zones").transform;
         zones.SetParent(root, false);
 
-        Zone(zones, "Zone_L3_Entry", new Vector3(58f, y0 + 1.8f, 5.5f), new Vector3(7f, 3.6f, 6f),
-             "【第三关】开关只把门开 4.5 秒，从开关跑到门要 5.5 秒。\n所以别跑 —— 让门替你跑。", true);
-
-        Zone(zones, "Zone_L3_Switch", new Vector3(56f, y0 + 1.5f, -8f), new Vector3(4f, 3f, 4f),
-             "踩一下就行，不用一直站着。");
-
-        Zone(zones, "Zone_L3_Hole", new Vector3(56f, y0 + 1.5f, -2f), new Vector3(4f, 3f, 4f),
-             "绿框这扇门，出口在门口正上方的天花板。");
-
-        Zone(zones, "Zone_L3_Gate", new Vector3(78.6f, y0 + 1.5f, -2f), new Vector3(3f, 3f, 3.4f),
-             "门开着的时候走进去。");
+        // 只有第 0 关有文字指引，这里只留存档点
+        Zone(zones, "Zone_L3_Entry", new Vector3(58f, y0 + 1.8f, 5.5f), new Vector3(7f, 3.6f, 6f), "", true);
     }
 
     // =============================================================
